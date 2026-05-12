@@ -1,0 +1,24 @@
+# Antigravity Kit
+.agent/
+.gemini/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+venv/
+ENV/
+env/
+.env
+
+# Lab specific
+.vault_key
+medviet-governance/.vault_key
+medviet-governance/data/raw/*.csv
+medviet-governance/data/processed/*.csv
+medviet-governance/.ge_store_backend_id
+tests_output.txt
+
+# OS
+.DS_Store

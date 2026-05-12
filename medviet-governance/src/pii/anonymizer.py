@@ -27,26 +27,33 @@ class MedVietAnonymizer:
         if not results:
             return text
 
-        # TODO: implement operators dict dựa trên strategy
+        # Define operators based on strategy
         operators = {}
 
         if strategy == "replace":
             operators = {
-                "PERSON": OperatorConfig("replace", 
-                          {"new_value": fake.name()}),
-                "EMAIL_ADDRESS": OperatorConfig("replace", 
-                                 {"new_value": ___}),   # TODO: fake email
-                "VN_CCCD": OperatorConfig("replace", 
-                           {"new_value": ___}),          # TODO: fake CCCD
-                "VN_PHONE": OperatorConfig("replace", 
-                            {"new_value": ___}),         # TODO: fake phone
+                "PERSON": OperatorConfig("replace", {"new_value": fake.name()}),
+                "EMAIL_ADDRESS": OperatorConfig("replace", {"new_value": fake.email()}),
+                "VN_CCCD": OperatorConfig("replace", {"new_value": "123456789012"}), # Placeholder or use a function
+                "VN_PHONE": OperatorConfig("replace", {"new_value": "0900000000"}),
+                "LOCATION": OperatorConfig("replace", {"new_value": fake.address()}),
             }
         elif strategy == "mask":
-            # TODO: implement masking
-            pass
+            # Masking with *
+            operators = {
+                "PERSON": OperatorConfig("mask", {"chars_to_mask": 10, "masking_char": "*", "from_end": True}),
+                "EMAIL_ADDRESS": OperatorConfig("mask", {"chars_to_mask": 10, "masking_char": "*", "from_end": True}),
+                "VN_CCCD": OperatorConfig("mask", {"chars_to_mask": 8, "masking_char": "*", "from_end": True}),
+                "VN_PHONE": OperatorConfig("mask", {"chars_to_mask": 6, "masking_char": "*", "from_end": True}),
+            }
         elif strategy == "hash":
-            # TODO: implement hashing dùng sha256
-            pass
+            # SHA-256 Hashing
+            operators = {
+                "PERSON": OperatorConfig("hash", {"hash_type": "sha256"}),
+                "EMAIL_ADDRESS": OperatorConfig("hash", {"hash_type": "sha256"}),
+                "VN_CCCD": OperatorConfig("hash", {"hash_type": "sha256"}),
+                "VN_PHONE": OperatorConfig("hash", {"hash_type": "sha256"}),
+            }
 
         anonymized = self.anonymizer.anonymize(
             text=text,
@@ -57,7 +64,7 @@ class MedVietAnonymizer:
 
     def anonymize_dataframe(self, df: pd.DataFrame) -> pd.DataFrame:
         """
-        TODO: Anonymize toàn bộ DataFrame.
+        Anonymize toàn bộ DataFrame.
         - Cột text (ho_ten, dia_chi, email): dùng anonymize_text()
         - Cột cccd, so_dien_thoai: replace trực tiếp bằng fake data
         - Cột benh, ket_qua_xet_nghiem: GIỮ NGUYÊN (cần cho model training)
@@ -65,8 +72,20 @@ class MedVietAnonymizer:
         """
         df_anon = df.copy()
 
-        # TODO: Xử lý từng cột PII
-        # Gợi ý: dùng df.apply() hoặc list comprehension
+        # Anonymize ho_ten
+        df_anon['ho_ten'] = df_anon['ho_ten'].apply(lambda x: self.anonymize_text(str(x), strategy="replace"))
+        
+        # Anonymize dia_chi
+        df_anon['dia_chi'] = df_anon['dia_chi'].apply(lambda x: self.anonymize_text(str(x), strategy="replace"))
+        
+        # Anonymize email
+        df_anon['email'] = df_anon['email'].apply(lambda x: self.anonymize_text(str(x), strategy="replace"))
+
+        # Anonymize cccd
+        df_anon['cccd'] = df_anon['cccd'].apply(lambda x: "0" + str(10**11 + (int(x) % 10**11)) if str(x).isdigit() else x) # Simple deterministic masking or replace
+        
+        # Anonymize so_dien_thoai
+        df_anon['so_dien_thoai'] = df_anon['so_dien_thoai'].apply(lambda x: "09" + str(10**7 + (int(x) % 10**7)) if str(x).isdigit() else x)
 
         return df_anon
 
