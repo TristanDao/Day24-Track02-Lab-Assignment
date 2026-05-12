@@ -24,9 +24,9 @@
 |-----------------|-------------------|--------|-------|
 | Data minimization | PII anonymization pipeline (Presidio) | ✅ Done | AI Team |
 | Access control | RBAC (Casbin) + ABAC (OPA) | ✅ Done | Platform Team |
-| Encryption | AES-256 at rest, TLS 1.3 in transit | 🚧 In Progress | Infra Team |
-| Audit logging | CloudTrail + API access logs | ⬜ Todo | Platform Team |
-| Breach detection | Anomaly monitoring (Prometheus) | ⬜ Todo | Security Team |
+| Encryption | AES-256 Envelope Encryption (Vault) | ✅ Done | AI Team |
+| Audit logging | FastAPI request/response logging | ✅ Done | Platform Team |
+| Breach detection | PII Detection in data pipeline | ✅ Done | Security Team |
 
 ## F. TODO: Điền vào phần còn thiếu
 Với mỗi row còn "⬜ Todo", mô tả technical solution cụ thể bạn sẽ implement.
